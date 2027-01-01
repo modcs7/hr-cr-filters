@@ -1,63 +1,37 @@
-# HR and CR image filters
+# HR and CR image filters: code and experiment (v1.0.0)
 
-Python code for the two image filters in the paper:
+Code, settings and results for the image experiment of the paper
+"A New Class of Analytic Functions via Ruscheweyh Derivative and Sigmoid Function with Applications in Medical Image Enhancement".
 
-> A. S. Tayyah, S. H. Hadi, M. H. Alsalihi, "A New Class of Analytic Functions via Ruscheweyh Derivative and Sigmoid Function with Applications in Medical Image Enhancement."
+| File | Content |
+|---|---|
+| `hr_cr_filters.py` | The HR and CR filters, for use on any image |
+| `chest_xray_experiment.py` | Main experiment: fixed settings, strength sweep, comparison at equal PSNR |
+| `kernel_ablation.py` | Ablation: permutations and random weights with matched support, moments and strength |
+| `requirements.txt` | Exact versions of the libraries |
+| `data/image_list.csv` | The 5,856 image identifiers with folder, class and patient identifier |
+| `results/main/` | Settings (with random seed and exact centered kernels), summaries, per-image metrics |
+| `results/ablation/` | Report, exact kernels, summaries, per-image metrics |
 
-The filter weights come from mathematical estimates for a class of analytic functions:
+## Run
 
-- **HR** (3x3): Hankel determinant estimates
-- **CR** (4x4, or 5x5 after centering): coefficient bounds
-
-The step from these estimates to filter weights is heuristic.
-
-## Install
+Download the images from https://doi.org/10.17632/rscbjbr9sj.2, then:
 
 ```
 pip install -r requirements.txt
+python chest_xray_experiment.py --data chest_xray --image-list data/image_list.csv --out all_equal_strength --workers 4
+python kernel_ablation.py --data chest_xray --images data/image_list.csv --main all_equal_strength --out ablation --workers 4
 ```
 
-## Use
+`chest_xray` is the folder that contains `train` and `test`. If it also has a `val` folder with images that are repeated in `train`, remove `val` first.
 
-Apply both filters to one image or to a folder:
+## Definitions
 
-```
-python hr_cr_filters.py input.png results
-python hr_cr_filters.py my_images results --filter HR --mode sharpen --strength 0.6
-```
+- **Centering:** the kernel is averaged with its 180-degree rotation; a 4x4 kernel is then convolved with a 2x2 box and becomes 5x5.
+- **Equal PSNR:** output = clip(I + s (I - K*I), 0, 1). Starting from s = 0.6, s is multiplied by 10^((PSNR - 42)/20) until the PSNR of the clipped output is within 0.005 dB of 42 dB (at most 25 steps). If the target is not reached, the image is excluded for that kernel; `report.json` gives the number of such cases.
+- **Kernel width:** sigma = sqrt((m_xx + m_yy)/2), with the second moments of the centered unit-sum kernel.
+- **Random kernels of the main experiment:** five 3x3 kernels with independent uniform(0,1) weights, centered as above (seed 2026).
+- **Ablation kernels (seed 2027):** 10 permutations and 10 random kernels for each of HR and CR, with the same support as the target. The permutations are those with the closest second moments (all 9! orders for HR, 200,000 random orders for CR). The random uniform(0,1) weights are centered and multiplied by exp(a + b y^2 + c x^2 + d x y), so that unit sum and all second moments equal those of the target. `kernels.json` holds the exact values.
+- **Patient identifiers** are parsed from the file names: `person<number>`, `IM-<number>`, `NORMAL2-IM-<number>`. The same number can occur in both folders or with both pneumonia types, and may then denote different patients. The main analysis merges them; `patient_id_sensitivity.csv` repeats the analysis with folder and type added to the identifier.
 
-| Option | Values | Default |
-|---|---|---|
-| `--filter` | `HR`, `CR`, `both` | `both` |
-| `--mode` | `sharpen`, `smooth`, `smooth-centered` | `sharpen` |
-| `--strength` | sharpening strength (the paper uses 0.6 and 1.2) | `0.6` |
-
-Use it in Python:
-
-```python
-from hr_cr_filters import read_gray, sharpen, smooth
-
-image = read_gray("input.png")                 # grayscale, 0 to 1
-sharp = sharpen(image, "HR", strength=0.6)
-soft = smooth(image, "CR")
-```
-
-Images are converted to grayscale and saved as 8-bit PNG files.
-
-## Method
-
-Each matrix is divided by its sum. For sharpening, the kernel is centered (averaged with its 180-degree rotation; the 4x4 kernel is also convolved with a 2x2 box) and used in
-
-```
-I_sharp = clip(I + strength * (I - K * I), 0, 1)
-```
-
-Borders are handled by reflection.
-
-## Data
-
-The paper uses the chest X-ray images of Kermany et al., available at https://doi.org/10.17632/rscbjbr9sj.2. No images are included here.
-
-## Note
-
-This is research code for exploratory image processing. It is not a medical device and has not been tested for diagnosis.
+No images are included. This is research code and not a medical device.
