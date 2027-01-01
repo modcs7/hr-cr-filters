@@ -1,0 +1,33 @@
+{
+  "seed": 2027,
+  "kernels_per_family": 10,
+  "images": 5856,
+  "images_dropped_incomplete": 0,
+  "unmatched_pairs": 0,
+  "search": {
+    "target_psnr_db": 42.0,
+    "tolerance_db": 0.005,
+    "start_strength": 0.6,
+    "max_iterations": 25,
+    "max_strength": 1000.0,
+    "largest_error_db": 0.004999935849681947,
+    "median_iterations": 3.0,
+    "largest_iterations": 8
+  },
+  "main_experiment": {
+    "images": 5856,
+    "kernel_image_pairs": 99552,
+    "pairs_without_match": 0,
+    "largest_psnr_error_db": 0.004999905476687161,
+    "strength_min": 0.0880795382929407,
+    "strength_max": 3.4823891867876813
+  },
+  "patient_ids": {
+    "id": 3118,
+    "folder_id": 3288,
+    "folder_type_id": 4097,
+    "ids_in_both_folders": 170,
+    "ids_with_two_types": 979,
+    "largest_number_of_images_per_id": 31
+  }
+}
