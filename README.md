@@ -1,7 +1,7 @@
 # HR and CR image filters: code and experiment (v1.0.0)
 
 Code, settings and results for the image experiment of the paper
-"A New Class of Analytic Functions via Ruscheweyh Derivative and Sigmoid Function with Applications in Medical Image Enhancement".
+"A New Class of Analytic Functions via Ruscheweyh Derivative and Sigmoid Function, with an Exploratory Spatial Filtering Application".
 
 | File | Content |
 |---|---|
